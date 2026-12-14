@@ -47,7 +47,7 @@ export function Calendario({ abrirDia }: { abrirDia: (d: string) => void }) {
   const y = vm.getFullYear(), m = vm.getMonth(), pre = `${y}-${pad(m + 1)}-`
   const ini = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate(), h = hoje()
   const doMes = dias.filter(x => x.date.startsWith(pre))
-  const nA = doMes.filter(x => x.ficha === 'A').length, nB = doMes.filter(x => x.ficha === 'B').length, nC = doMes.filter(x => x.ficha === 'C').length
+  const nA = doMes.filter(x => x.ficha === 'A').length, nB = doMes.filter(x => x.ficha === 'B').length, nC = doMes.filter(x => x.ficha === 'C').length, nN = doMes.filter(x => x.ficha === 'N').length
   const kc = cardio.filter(c => c.date.startsWith(pre)); const km = kc.reduce((a, c) => a + (+c.km || 0), 0); const mn = kc.reduce((a, c) => a + (+c.min || 0), 0)
   const ult = dias.filter(x => x.date <= h && treinou(x.ficha)).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
   const fichaDe = (d: string) => dias.find(x => x.date === d)?.ficha
@@ -67,12 +67,12 @@ export function Calendario({ abrirDia }: { abrirDia: (d: string) => void }) {
             {Array.from({ length: ini }, (_, i) => <span key={'e' + i} />)}
             {Array.from({ length: nd }, (_, i) => {
               const d = pre + pad(i + 1); const f = fichaDe(d); const hj = d === h
-              const bg = f === 'A' || f === 'B' || f === 'C' ? COR[f] : f === 'N' ? '#E5E5EA' : 'transparent'
+              const bg = f === 'A' || f === 'B' || f === 'C' ? COR[f] : f === 'N' ? '#FFFFFF' : 'transparent'
               return (
                 <button key={d} onClick={() => setSel(d)} aria-label={nomeDia(d) + (f ? ` · ${f === 'N' ? 'folga' : f === 'C' ? 'cardio' : 'Treino ' + f}` : '')}
                   className="flex flex-col items-center justify-center h-12">
                   <span className={cx('w-10 h-10 rounded-full grid place-items-center text-[16px] font-semibold tnum transition-transform active:scale-90',
-                    f && f !== 'N' ? 'text-white' : f === 'N' ? 'text-label2' : d > h ? 'text-[#C7C7CC]' : 'text-ink', hj && !f && 'ring-2 ring-a text-a')}
+                    f && f !== 'N' ? 'text-white' : f === 'N' ? 'text-ink ring-1 ring-[#C7C7CC]' : d > h ? 'text-[#C7C7CC]' : 'text-ink', hj && !f && 'ring-2 ring-a text-a')}
                     style={{ background: bg }}>{i + 1}</span>
                   <i className={cx('w-1 h-1 rounded-full mt-0.5', comK.has(d) && f !== 'C' ? 'bg-c' : 'bg-transparent')} />
                 </button>
@@ -80,7 +80,7 @@ export function Calendario({ abrirDia }: { abrirDia: (d: string) => void }) {
             })}
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[12px] text-label2 font-medium">
-            {[['#FF3B30', 'Treino A'], ['#0A84FF', 'Treino B'], ['#FF9F0A', 'Cardio'], ['#E5E5EA', 'Folga']].map(([c, t]) => <span key={t} className="inline-flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />{t}</span>)}
+            {[['#FF3B30', 'Treino A'], ['#0A84FF', 'Treino B'], ['#FF9F0A', 'Cardio'], ['#FFFFFF', 'Folga']].map(([c, t]) => <span key={t} className="inline-flex items-center gap-1.5"><i className={cx('w-2.5 h-2.5 rounded-full', t === 'Folga' && 'ring-1 ring-[#C7C7CC]')} style={{ background: c }} />{t}</span>)}
           </div>
         </Card>
       </Section>
@@ -88,11 +88,12 @@ export function Calendario({ abrirDia }: { abrirDia: (d: string) => void }) {
         <div className="grid grid-cols-2 gap-3">
           {[
             { n: nA + nB, t: 'dias de musculação', c: '#1C1C1E' },
+            { n: nN, t: nN === 1 ? 'dia de folga' : 'dias de folga', c: '#8E8E93' },
             { n: nA, t: 'Treino A', c: '#FF3B30' },
             { n: nB, t: 'Treino B', c: '#0A84FF' },
-            { n: kc.length ? kg(+km.toFixed(1)) : 0, t: kc.length ? `km de cardio · ${dur(mn)}` : 'km de cardio', c: '#FF9F0A' },
+            { n: kc.length ? kg(+km.toFixed(1)) : 0, t: kc.length ? `km de cardio · ${dur(mn)}` : 'km de cardio', c: '#FF9F0A', w: true },
           ].map(x => (
-            <Card key={x.t} className="p-4">
+            <Card key={x.t} className={cx('p-4', x.w && 'col-span-2')}>
               <span className="block font-display text-[34px] font-extrabold tnum leading-none" style={{ color: x.c }}>{x.n}</span>
               <span className="block text-[13px] text-label2 font-medium mt-1.5">{x.t}</span>
             </Card>
