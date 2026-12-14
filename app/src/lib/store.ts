@@ -140,7 +140,7 @@ export function marcar(d: string, f: Ficha | '') {
   const velho = regDo(d)
   if (!f) { trocaDia(velho, null); return salvar(del('dias', d)) }
   let o: Dia
-  if (f === 'C' || f === 'N') o = { id: d, date: d, ficha: f, salvo: Date.now() }
+  if (f === 'C' || f === 'N') o = { id: d, date: d, ficha: f }
   else {
     const prog = velho?.prog && progDe(velho.prog) && d < hoje() ? velho.prog : atual().id
     const P = progDe(prog) || atual(); const cargas: Record<string, number> = {}

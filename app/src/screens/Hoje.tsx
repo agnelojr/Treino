@@ -202,13 +202,6 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
         </Section>
       )}
 
-      {P && lista.length > 0 && (
-        <Section>
-          <Button className="w-full" variant={salvo ? 'tinted' : 'primary'} onClick={() => salvarDia(dia)}>
-            {salvo ? `Salvo às ${pad(salvo.getHours())}:${pad(salvo.getMinutes())} · Salvar de novo` : ehHoje ? 'Salvar treino de hoje' : `Salvar treino de ${ddmm(dia)}`}
-          </Button>
-        </Section>
-      )}
 
       {f === 'N' && (
         <Section>
@@ -217,6 +210,15 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
             <p className="text-[17px] font-semibold">Dia de descanso</p>
             <p className="text-[15px] text-label2 mt-1">Recuperar também é treino. Marcado no calendário.</p>
           </Card>
+        </Section>
+      )}
+
+      {f && (f === 'C' || f === 'N' || lista.length > 0) && (
+        <Section>
+          <Button className="w-full" variant={salvo ? 'tinted' : 'primary'} onClick={() => salvarDia(dia)}>
+            {salvo ? `Salvo às ${pad(salvo.getHours())}:${pad(salvo.getMinutes())} · Salvar de novo`
+              : `Salvar ${f === 'N' ? 'folga' : f === 'C' ? 'cardio' : 'treino'} de ${ehHoje ? 'hoje' : ddmm(dia)}`}
+          </Button>
         </Section>
       )}
 
