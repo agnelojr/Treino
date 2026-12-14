@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+html, body { background: #F2F2F7; }
+body { @apply font-sans text-ink antialiased; overscroll-behavior-y: none; }
+button { -webkit-user-select: none; user-select: none; }
+input, select, textarea { font-size: 16px; }
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.tnum { font-variant-numeric: tabular-nums; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.safe-b { padding-bottom: env(safe-area-inset-bottom); }
+.safe-t { padding-top: env(safe-area-inset-top); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
