@@ -28,9 +28,9 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 /* Título grande (estilo iOS) */
 export function LargeTitle({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
   return (
-    <header className="safe-t px-5 pt-4 pb-3 flex items-end justify-between gap-3">
+    <header className="safe-t px-5 pt-10 pb-3 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        {sub && <p className="text-[13px] font-semibold text-label2 mb-0.5">{sub}</p>}
+        {sub && <p className="text-[15px] font-semibold text-[#636366] mb-1">{sub}</p>}
         <h1 className="font-display text-[34px] leading-[1.08] font-extrabold tracking-tight">{title}</h1>
       </div>
       {right}
