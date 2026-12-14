@@ -151,7 +151,7 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
             <p className="text-[13px] font-semibold opacity-85">{P.nome}</p>
             <p className="font-display text-[30px] font-extrabold tracking-tight leading-tight">Treino {f}</p>
             <div className="flex gap-2 mt-3 text-[13px] font-semibold">
-              <span className="px-2.5 py-1 rounded-full bg-white/20">{lista.length} exercícios</span>
+              <span className="px-2.5 py-1 rounded-full bg-white/20">{lista.length} {lista.length === 1 ? "exercício" : "exercícios"}</span>
               {mudou > 0 && <span className="px-2.5 py-1 rounded-full bg-white/20">{mudou} com carga nova</span>}
               {salvo && <span className="px-2.5 py-1 rounded-full bg-white text-ink inline-flex items-center gap-1">{Icon.check('w-3.5 h-3.5 text-ok')}Salvo</span>}
             </div>
@@ -173,9 +173,6 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
                   )
                 })}
               </Card>
-              <Button className="w-full mt-3" variant={salvo ? 'tinted' : 'primary'} onClick={() => salvarDia(dia)}>
-                {salvo ? `Salvo às ${pad(salvo.getHours())}:${pad(salvo.getMinutes())} · Salvar de novo` : ehHoje ? 'Salvar treino de hoje' : `Salvar treino de ${ddmm(dia)}`}
-              </Button>
             </>
           ) : (
             <Empty title={`Treino ${f} sem exercícios`} text={`Monte o Treino ${f} da "${P.nome}" na aba Fichas.`} action={<Button variant="dark" onClick={irFichas}>Ir para Fichas</Button>} />
@@ -202,6 +199,14 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
             </Card>
           )}
           {cardioNao && <p className="text-[14px] text-label2 px-1">Sem cardio {ehHoje ? 'hoje' : 'neste dia'}.</p>}
+        </Section>
+      )}
+
+      {P && lista.length > 0 && (
+        <Section>
+          <Button className="w-full" variant={salvo ? 'tinted' : 'primary'} onClick={() => salvarDia(dia)}>
+            {salvo ? `Salvo às ${pad(salvo.getHours())}:${pad(salvo.getMinutes())} · Salvar de novo` : ehHoje ? 'Salvar treino de hoje' : `Salvar treino de ${ddmm(dia)}`}
+          </Button>
         </Section>
       )}
 
