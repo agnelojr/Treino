@@ -73,25 +73,23 @@ function CargaSheet({ dia, item, onClose }: { dia: string; item: Item | null; on
 }
 
 const TIPOS = ['Caminhada', 'Corrida', 'Bicicleta', 'Esteira', 'Elíptico']
-function CardioSheet({ dia, onClose }: { dia: string; onClose: () => void }) {
-  const [tipo, setTipo] = useState('Caminhada'); const [outro, setOutro] = useState('')
-  const [min, setMin] = useState(''); const [km, setKm] = useState('')
-  const r = ritmo(num(min), num(km))
-  const add = () => { if (!num(min)) return; addCardio({ date: dia, tipo: tipo || outro.trim() || 'Cardio', min: num(min), km: num(km) }); onClose() }
+type KForm = { tipo: string; outro: string; min: string; km: string }
+const K0: KForm = { tipo: 'Caminhada', outro: '', min: '', km: '' }
+function CardioForm({ v, set }: { v: KForm; set: (v: KForm) => void }) {
+  const r = ritmo(num(v.min), num(v.km))
   return (
-    <Sheet open onClose={onClose} title="Adicionar cardio">
+    <Card className="p-4">
       <div className="flex flex-wrap gap-2 mb-4">
-        {TIPOS.map(t => <Chip key={t} on={tipo === t} color="#FF9F0A" onClick={() => setTipo(t)}>{t}</Chip>)}
-        <Chip on={!tipo} color="#FF9F0A" onClick={() => setTipo('')}>Outro</Chip>
+        {TIPOS.map(t => <Chip key={t} on={v.tipo === t} color="#FF9F0A" onClick={() => set({ ...v, tipo: t })}>{t}</Chip>)}
+        <Chip on={!v.tipo} color="#FF9F0A" onClick={() => set({ ...v, tipo: '' })}>Outro</Chip>
       </div>
-      {!tipo && <div className="mb-3"><Field label="Qual?"><input className={inputCls} value={outro} onChange={e => setOutro(e.target.value)} placeholder="Ex.: escada, natação" autoFocus /></Field></div>}
-      <div className="grid grid-cols-2 gap-3 mb-3">
-        <Field label="Tempo (min)"><input className={inputCls} inputMode="numeric" value={min} onChange={e => setMin(e.target.value)} placeholder="30" /></Field>
-        <Field label="Distância (km)"><input className={inputCls} inputMode="decimal" value={km} onChange={e => setKm(e.target.value)} placeholder="3,5" /></Field>
+      {!v.tipo && <div className="mb-3"><Field label="Qual?"><input className={inputCls} value={v.outro} onChange={e => set({ ...v, outro: e.target.value })} placeholder="Ex.: escada, natação" /></Field></div>}
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Tempo (min)"><input className={inputCls} inputMode="numeric" value={v.min} onChange={e => set({ ...v, min: e.target.value })} placeholder="30" /></Field>
+        <Field label="Distância (km)"><input className={inputCls} inputMode="decimal" value={v.km} onChange={e => set({ ...v, km: e.target.value })} placeholder="3,5" /></Field>
       </div>
-      <p className="text-[14px] text-label2 px-1 h-5 mb-4">{r && `Ritmo ${r}`}</p>
-      <Button className="w-full !bg-c !shadow-[0_6px_16px_rgba(255,159,10,.3)]" disabled={!num(min)} onClick={add}>Adicionar</Button>
-    </Sheet>
+      {r && <p className="text-[14px] text-label2 px-1 mt-3">Ritmo {r}</p>}
+    </Card>
   )
 }
 
@@ -119,7 +117,7 @@ export function CardioLista({ dia, apagar }: { dia: string; apagar?: boolean }) 
 export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; setDia: (d: string) => void; irFichas: () => void; abrirAjustes: () => void }) {
   useStore(s => s.dias); useStore(s => s.programas); const cardioAll = useStore(s => s.cardio)
   const r = regDo(dia); const f = (r?.ficha || '') as Ficha | ''
-  const [ed, setEd] = useState<Item | null>(null); const [kOpen, setKOpen] = useState(false); const [kSim, setKSim] = useState('')
+  const [ed, setEd] = useState<Item | null>(null); const [kMais, setKMais] = useState(''); const [kSim, setKSim] = useState(''); const [kf, setKf] = useState<KForm>(K0)
   const h = hoje(); const ehHoje = dia === h
   const P = treinou(f) ? progDoDia(dia) : null
   const lista = P ? P[f as Lado] : []
@@ -128,6 +126,10 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
   const salvo = r?.salvo ? new Date(r.salvo) : null
   const cardioSim = temCardio || f === 'C' || kSim === dia
   const cardioNao = !temCardio && !!r?.semCardio
+  const salvar = () => {
+    if (cardioSim && num(kf.min)) { addCardio({ date: dia, tipo: kf.tipo || kf.outro.trim() || 'Cardio', min: num(kf.min), km: num(kf.km) }); setKf({ ...K0, tipo: kf.tipo }); setKMais('') }
+    salvarDia(dia)
+  }
 
   return (
     <div>
@@ -186,17 +188,19 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
             <div className="mb-3">
               <Segmented value={cardioSim ? 'sim' : cardioNao ? 'nao' : ''} options={[{ v: 'sim', label: 'Fiz cardio' }, { v: 'nao', label: 'Não fiz cardio' }]}
                 colors={{ sim: '#FF9F0A', nao: '#1C1C1E' }}
-                onChange={v => { if (v === 'sim') { setKSim(dia); if (r?.semCardio) setSemCardio(dia, false); setKOpen(!temCardio) } else if (!temCardio) { setKSim(''); setSemCardio(dia, true) } }} />
+                onChange={v => { if (v === 'sim') { setKSim(dia); if (r?.semCardio) setSemCardio(dia, false); } else if (!temCardio) { setKSim(''); setSemCardio(dia, true) } }} />
             </div>
           )}
           {cardioSim && (
-            <Card>
-              <CardioLista dia={dia} apagar />
-              <Row onClick={() => setKOpen(true)}>
-                <span className="w-9 h-9 rounded-full bg-c text-white grid place-items-center shrink-0">{Icon.plus('w-5 h-5')}</span>
-                <span className="font-semibold text-c text-[16px]">Adicionar cardio</span>
-              </Row>
-            </Card>
+            <div className="space-y-3">
+              {temCardio && <Card><CardioLista dia={dia} apagar /></Card>}
+              {temCardio && kMais !== dia
+                ? <Card><Row onClick={() => setKMais(dia)}>
+                    <span className="w-9 h-9 rounded-full bg-c text-white grid place-items-center shrink-0">{Icon.plus('w-5 h-5')}</span>
+                    <span className="font-semibold text-c text-[16px]">Adicionar outro cardio</span>
+                  </Row></Card>
+                : <CardioForm v={kf} set={setKf} />}
+            </div>
           )}
           {cardioNao && <p className="text-[14px] text-label2 px-1">Sem cardio {ehHoje ? 'hoje' : 'neste dia'}.</p>}
         </Section>
@@ -215,8 +219,8 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
 
       {f && (f === 'C' || f === 'N' || lista.length > 0) && (
         <Section>
-          <Button className="w-full" variant={salvo ? 'tinted' : 'primary'} onClick={() => salvarDia(dia)}>
-            {salvo ? `Salvo às ${pad(salvo.getHours())}:${pad(salvo.getMinutes())} · Salvar de novo`
+          <Button className="w-full" variant={salvo && !num(kf.min) ? 'tinted' : 'primary'} disabled={f === 'C' && !temCardio && !num(kf.min)} onClick={salvar}>
+            {salvo && !num(kf.min) ? `Salvo às ${pad(salvo.getHours())}:${pad(salvo.getMinutes())} · Salvar de novo`
               : `Salvar ${f === 'N' ? 'folga' : f === 'C' ? 'cardio' : 'treino'} de ${ehHoje ? 'hoje' : ddmm(dia)}`}
           </Button>
         </Section>
@@ -232,7 +236,6 @@ export function Hoje({ dia, setDia, irFichas, abrirAjustes }: { dia: string; set
       )}
 
       {ed && <CargaSheet key={ed.nome + dia} dia={dia} item={ed} onClose={() => setEd(null)} />}
-      {kOpen && <CardioSheet dia={dia} onClose={() => setKOpen(false)} />}
     </div>
   )
 }
