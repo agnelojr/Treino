@@ -30,8 +30,8 @@ export function LargeTitle({ title, sub, right }: { title: string; sub?: string;
   return (
     <header className="safe-t px-5 pt-10 pb-3 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        {sub && <p className="text-[15px] font-semibold text-[#636366] mb-1">{sub}</p>}
         <h1 className="font-display text-[34px] leading-[1.08] font-extrabold tracking-tight">{title}</h1>
+        {sub && <p className="text-[15px] font-semibold text-[#636366] mt-1">{sub}</p>}
       </div>
       {right}
     </header>
