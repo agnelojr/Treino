@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Card, Field, Icon, LargeTitle, Row, Section, Sheet, cx, inputCls } from '../ui/kit'
 import { apagarPrograma, atual, nomesExercicios, novoProg, salvarPrograma, usarPrograma, useStore } from '../lib/store'
 import type { Item, Lado, Programa } from '../lib/types'
@@ -13,17 +13,21 @@ function ItemSheet({ item, onSave, onClose, onRemove, onMove }: {
 }) {
   const [nome, setNome] = useState(item?.nome || ''); const [s, setS] = useState(item?.series ? String(item.series) : '')
   const [r, setR] = useState(item?.reps ? String(item.reps) : ''); const [k, setK] = useState(item?.kg != null && item.kg !== '' ? String(item.kg) : '')
+  const sRef = useRef<HTMLInputElement>(null); const rRef = useRef<HTMLInputElement>(null); const kRef = useRef<HTMLInputElement>(null)
+  // Pula sozinho para o próximo campo: séries têm 1 dígito, reps até 2 (ou 1 dígito a partir de 3, ex.: 8)
+  const pular = (el: React.RefObject<HTMLInputElement>) => setTimeout(() => { el.current?.focus(); el.current?.select() }, 0)
+  const enter = (el: React.RefObject<HTMLInputElement>) => (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); pular(el) } }
   const ok = () => { if (!nome.trim()) return; onSave({ nome: nome.trim(), series: Math.round(num(s)) || 0, reps: Math.round(num(r)) || 0, kg: k.trim() === '' ? '' : num(k) }) }
   return (
     <Sheet open onClose={onClose} title={item ? 'Editar exercício' : 'Novo exercício'}
       right={<button onClick={ok} disabled={!nome.trim()} className="text-a font-semibold text-[17px] disabled:opacity-30">Salvar</button>}>
       <div className="space-y-3">
-        <Field label="Exercício"><input className={inputCls} list="ex-sug" value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: Supino reto" autoFocus={!item} /></Field>
+        <Field label="Exercício"><input className={inputCls} list="ex-sug" value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: Supino reto" autoFocus={!item} enterKeyHint="next" onKeyDown={enter(sRef)} /></Field>
         <datalist id="ex-sug">{nomesExercicios().map(n => <option key={n} value={n} />)}</datalist>
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Séries"><input className={inputCls} inputMode="numeric" value={s} onChange={e => setS(e.target.value)} placeholder="4" /></Field>
-          <Field label="Reps"><input className={inputCls} inputMode="numeric" value={r} onChange={e => setR(e.target.value)} placeholder="10" /></Field>
-          <Field label="Carga inicial"><input className={inputCls} inputMode="decimal" value={k} onChange={e => setK(e.target.value)} placeholder="20 kg" onKeyDown={e => e.key === 'Enter' && ok()} /></Field>
+          <Field label="Séries"><input ref={sRef} className={inputCls} inputMode="numeric" enterKeyHint="next" value={s} onFocus={e => e.target.select()} onKeyDown={enter(rRef)} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 2); setS(v); if (/^[1-9]$/.test(v)) pular(rRef) }} placeholder="4" /></Field>
+          <Field label="Reps"><input ref={rRef} className={inputCls} inputMode="numeric" enterKeyHint="next" value={r} onFocus={e => e.target.select()} onKeyDown={enter(kRef)} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setR(v); if (v.length >= 2 || /^[3-9]$/.test(v)) pular(kRef) }} placeholder="10" /></Field>
+          <Field label="Carga inicial"><input ref={kRef} className={inputCls} inputMode="decimal" enterKeyHint="done" onFocus={e => e.target.select()} value={k} onChange={e => setK(e.target.value)} placeholder="20 kg" onKeyDown={e => e.key === 'Enter' && ok()} /></Field>
         </div>
       </div>
       {item && (
